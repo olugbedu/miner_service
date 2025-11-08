@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Miner Service
+  miner-service:
+    build:
+      context: ../..
+      dockerfile: services/miner_service/Dockerfile
+    container_name: polaris-miner-service
+    ports:
+      - "${MINER_SERVICE_PORT:-8000}:8000"
+    environment:
+      - PORT=8000
+      - SERVICE_NAME=miner_service
+      - SERVICE_KEY=${MINER_SERVICE_KEY:-}
+      - INTERFACE_GATEWAY_URL=${INTERFACE_GATEWAY_URL:-http://api-gateway:9000}
+      - REDIS_HOST=${REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-}
+      - FIREBASE_CLIENT_EMAIL=${FIREBASE_CLIENT_EMAIL:-}
+      - FIREBASE_PRIVATE_KEY_ID=${FIREBASE_PRIVATE_KEY_ID:-}
+      - FIREBASE_CREDENTIALS_PATH=${FIREBASE_CREDENTIALS_PATH:-/app/config/firebase-credentials.json}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-}
+      - USE_ENCRYPTION=${USE_ENCRYPTION:-false}
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ../../config:/app/config:ro
+      - ../../src:/app/src:ro
+      - ../../services:/app/services:ro
+    networks:
+      - polaris-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  polaris-network:
+    driver: bridge
+    external: false

@@ -1,0 +1,16 @@
+[Unit]
+Description=SSH Health Checker Service
+After=network.target redis.service
+
+[Service]
+Type=simple
+User=miner
+Group=miner
+WorkingDirectory=/opt/miner_service
+Environment=REDIS_URL=redis://localhost:6379/0
+ExecStart=/usr/bin/python3 run_ssh_checker.py
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target 

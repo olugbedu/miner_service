@@ -1,0 +1,23 @@
+FROM python:3.9-slim
+
+WORKDIR /app
+
+# Install required system packages
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    openssh-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first to leverage Docker cache
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy service files
+COPY ssh_health_checker.py .
+COPY run_ssh_checker.py .
+
+# Create non-root user
+RUN useradd -m -r -s /bin/bash checker
+USER checker
+
+CMD ["python3", "run_ssh_checker.py"] 
